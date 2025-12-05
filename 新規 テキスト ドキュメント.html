@@ -10,22 +10,35 @@
 
     /* 横並びコンテナ */
     .container {
-      display: flex;          /* 横並び */
-      justify-content: center; /* 中央寄せ */
-      gap: 30px;              /* ボックス間の余白 */
+      display: flex;
+      justify-content: center;
+      gap: 30px;
     }
 
-    /* 共通ボックススタイル */
-    .box {
+    /* 結果ボックス */
+    .result-box {
       font-size: 20px;
       text-align: left;
       padding: 20px;
       border: 2px solid #333;
       border-radius: 10px;
       background: #f9f9f9;
-      width: 500px;     /* 幅を広く */
-      height: 350px;    /* 高さも広く */
-      overflow-y: auto; /* 内容が多い場合スクロール */
+      width: 300px;     /* 結果は少し小さめ */
+      height: 300px;    /* 高さもコンパクト */
+      overflow-y: auto;
+    }
+
+    /* 履歴ボックス */
+    .history-box {
+      font-size: 18px;
+      text-align: left;
+      padding: 20px;
+      border: 2px solid #666;
+      border-radius: 10px;
+      background: #fff;
+      width: 550px;     /* 履歴は広め */
+      height: 400px;    /* 高さも大きめ */
+      overflow-y: auto;
     }
 
     h2 {
@@ -35,6 +48,7 @@
       border-bottom: 1px solid #ccc;
     }
     ol { margin: 0; padding-left: 25px; }
+    .round { margin-bottom: 15px; }
   </style>
 </head>
 <body>
@@ -47,13 +61,12 @@
   <!-- 横並びコンテナ -->
   <div class="container">
     <!-- 結果ボックス -->
-    <div id="result" class="box">結果がここに表示されます</div>
+    <div id="result" class="result-box">結果がここに表示されます</div>
 
     <!-- 履歴ボックス -->
-    <div id="history" class="box">
-      <h2>今まで出たキャラ</h2>
-      <div id="survivorHistory"><strong>サバイバー:</strong><br>なし</div>
-      <div id="hunterHistory" style="margin-top:10px;"><strong>ハンター:</strong><br>なし</div>
+    <div id="history" class="history-box">
+      <h2>今までの結果</h2>
+      <div id="historyContent">なし</div>
     </div>
   </div>
 
@@ -70,18 +83,18 @@
 
     // ハンター一覧
     let hunters = [
-  "復讐者","道化師","断罪狩人","リッパー","結魂者","芸者","白黒無常","写真家","狂眼","黄衣の王",
-  "夢の魔女","泣き虫","魔トカゲ","血の女王","ガードNo.26","使徒","ヴァイオリニスト","彫刻師",
-  "アンデッド","破輪","漁師","蝋人形師","悪夢","書記官","隠者","夜の番人","オペラ歌手",
-  "フールズゴールド","時空の影","足萎えの羊","フラバルー","雑貨商","ビリヤードプレイヤー","女王蜂"
+      "復讐者","道化師","断罪狩人","リッパー","結魂者","芸者","白黒無常","写真家","狂眼","黄衣の王",
+      "夢の魔女","泣き虫","魔トカゲ","血の女王","ガードNo.26","使徒","ヴァイオリニスト","彫刻師",
+      "アンデッド","破輪","漁師","蝋人形師","悪夢","書記官","隠者","夜の番人","オペラ歌手",
+      "フールズゴールド","時空の影","足萎えの羊","フラバルー","雑貨商","ビリヤードプレイヤー","女王蜂"
     ];
 
     let remainingSurvivors = [...survivors];
     let remainingHunters = [...hunters];
 
-    // 履歴
-    let survivorHistory = [];
-    let hunterHistory = [];
+    // 履歴（回ごと）
+    let historyRounds = [];
+    let roundCount = 0;
 
     function spinRoulette() {
       if (remainingSurvivors.length < 4 || remainingHunters.length < 2) {
@@ -93,34 +106,42 @@
       let shuffledSurvivors = [...remainingSurvivors].sort(() => Math.random() - 0.5);
       let chosenSurvivors = shuffledSurvivors.slice(0, 4);
       remainingSurvivors = remainingSurvivors.filter(c => !chosenSurvivors.includes(c));
-      survivorHistory.push(...chosenSurvivors);
 
       // ハンター抽選（2体）
       let shuffledHunters = [...remainingHunters].sort(() => Math.random() - 0.5);
       let chosenHunters = shuffledHunters.slice(0, 2);
       remainingHunters = remainingHunters.filter(c => !chosenHunters.includes(c));
-      hunterHistory.push(...chosenHunters);
 
       // 結果表示
       document.getElementById("result").innerHTML =
         "<h2>サバイバー</h2><ol><li>" + chosenSurvivors.join("</li><li>") + "</li></ol>" +
         "<h2>ハンター</h2><ol><li>" + chosenHunters.join("</li><li>") + "</li></ol>";
 
+      // 履歴に追加
+      roundCount++;
+      historyRounds.push({
+        round: roundCount,
+        survivors: chosenSurvivors,
+        hunters: chosenHunters
+      });
+
       // 履歴更新
-      document.getElementById("survivorHistory").innerHTML =
-        "<strong>サバイバー:</strong><br>" + (survivorHistory.length ? survivorHistory.join(", ") : "なし");
-      document.getElementById("hunterHistory").innerHTML =
-        "<strong>ハンター:</strong><br>" + (hunterHistory.length ? hunterHistory.join(", ") : "なし");
+      let historyHTML = "";
+      historyRounds.forEach(r => {
+        historyHTML += `<div class="round"><strong>第${r.round}回</strong><br>
+          サバイバー: ${r.survivors.join(", ")}<br>
+          ハンター　: ${r.hunters.join(", ")}</div>`;
+      });
+      document.getElementById("historyContent").innerHTML = historyHTML;
     }
 
     function resetRoulette() {
       remainingSurvivors = [...survivors];
       remainingHunters = [...hunters];
-      survivorHistory = [];
-      hunterHistory = [];
+      historyRounds = [];
+      roundCount = 0;
       document.getElementById("result").textContent = "リセットしました！";
-      document.getElementById("survivorHistory").innerHTML = "<strong>サバイバー:</strong><br>なし";
-      document.getElementById("hunterHistory").innerHTML = "<strong>ハンター:</strong><br>なし";
+      document.getElementById("historyContent").textContent = "なし";
     }
   </script>
 </body>
