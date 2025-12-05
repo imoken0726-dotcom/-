@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>第五人格ルーレット</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 30px; }
+    .controls { margin-bottom: 20px; }
+    button { padding: 12px 24px; font-size: 18px; margin: 5px; }
+
+    /* 横並びコンテナ */
+    .container {
+      display: flex;          /* 横並び */
+      justify-content: center; /* 中央寄せ */
+      gap: 30px;              /* ボックス間の余白 */
+    }
+
+    /* 共通ボックススタイル */
+    .box {
+      font-size: 20px;
+      text-align: left;
+      padding: 20px;
+      border: 2px solid #333;
+      border-radius: 10px;
+      background: #f9f9f9;
+      width: 500px;     /* 幅を広く */
+      height: 350px;    /* 高さも広く */
+      overflow-y: auto; /* 内容が多い場合スクロール */
+    }
+
+    h2 {
+      margin: 10px 0 5px;
+      font-size: 22px;
+      color: #444;
+      border-bottom: 1px solid #ccc;
+    }
+    ol { margin: 0; padding-left: 25px; }
+  </style>
+</head>
+<body>
+  <h1>第五人格ルーレット</h1>
+  <div class="controls">
+    <button onclick="spinRoulette()">ルーレットを回す</button>
+    <button onclick="resetRoulette()">リセット</button>
+  </div>
+
+  <!-- 横並びコンテナ -->
+  <div class="container">
+    <!-- 結果ボックス -->
+    <div id="result" class="box">結果がここに表示されます</div>
+
+    <!-- 履歴ボックス -->
+    <div id="history" class="box">
+      <h2>今まで出たキャラ</h2>
+      <div id="survivorHistory"><strong>サバイバー:</strong><br>なし</div>
+      <div id="hunterHistory" style="margin-top:10px;"><strong>ハンター:</strong><br>なし</div>
+    </div>
+  </div>
+
+  <script>
+    // サバイバー一覧
+    let survivors = [
+      "幸運児","医師","弁護士","泥棒","庭師","マジシャン","冒険家","傭兵","祭司","空軍",
+      "機械技師","オフェンス","心眼","調香師","カウボーイ","踊り子","占い師","納棺師",
+      "探鉱者","呪術師","野人","曲芸師","一等航海士","バーメイド","ポストマン","墓守",
+      "囚人","昆虫学者","画家","バッツマン","玩具職人","患者","心理学者","小説家","少女",
+      "泣きピエロ","教授","骨董商","作曲家","記者","航空エンジニア","応援団","人形師",
+      "火災調査員","レディ・ファウロ","騎士","気象学者","弓使い","脱出マスター","幻灯師"
+    ];
+
+    // ハンター一覧
+    let hunters = [
+  "復讐者","道化師","断罪狩人","リッパー","結魂者","芸者","白黒無常","写真家","狂眼","黄衣の王",
+  "夢の魔女","泣き虫","魔トカゲ","血の女王","ガードNo.26","使徒","ヴァイオリニスト","彫刻師",
+  "アンデッド","破輪","漁師","蝋人形師","悪夢","書記官","隠者","夜の番人","オペラ歌手",
+  "フールズゴールド","時空の影","足萎えの羊","フラバルー","雑貨商","ビリヤードプレイヤー","女王蜂"
+    ];
+
+    let remainingSurvivors = [...survivors];
+    let remainingHunters = [...hunters];
+
+    // 履歴
+    let survivorHistory = [];
+    let hunterHistory = [];
+
+    function spinRoulette() {
+      if (remainingSurvivors.length < 4 || remainingHunters.length < 2) {
+        document.getElementById("result").textContent = "残りキャラが足りません！リセットしてください。";
+        return;
+      }
+
+      // サバイバー抽選（4体）
+      let shuffledSurvivors = [...remainingSurvivors].sort(() => Math.random() - 0.5);
+      let chosenSurvivors = shuffledSurvivors.slice(0, 4);
+      remainingSurvivors = remainingSurvivors.filter(c => !chosenSurvivors.includes(c));
+      survivorHistory.push(...chosenSurvivors);
+
+      // ハンター抽選（2体）
+      let shuffledHunters = [...remainingHunters].sort(() => Math.random() - 0.5);
+      let chosenHunters = shuffledHunters.slice(0, 2);
+      remainingHunters = remainingHunters.filter(c => !chosenHunters.includes(c));
+      hunterHistory.push(...chosenHunters);
+
+      // 結果表示
+      document.getElementById("result").innerHTML =
+        "<h2>サバイバー</h2><ol><li>" + chosenSurvivors.join("</li><li>") + "</li></ol>" +
+        "<h2>ハンター</h2><ol><li>" + chosenHunters.join("</li><li>") + "</li></ol>";
+
+      // 履歴更新
+      document.getElementById("survivorHistory").innerHTML =
+        "<strong>サバイバー:</strong><br>" + (survivorHistory.length ? survivorHistory.join(", ") : "なし");
+      document.getElementById("hunterHistory").innerHTML =
+        "<strong>ハンター:</strong><br>" + (hunterHistory.length ? hunterHistory.join(", ") : "なし");
+    }
+
+    function resetRoulette() {
+      remainingSurvivors = [...survivors];
+      remainingHunters = [...hunters];
+      survivorHistory = [];
+      hunterHistory = [];
+      document.getElementById("result").textContent = "リセットしました！";
+      document.getElementById("survivorHistory").innerHTML = "<strong>サバイバー:</strong><br>なし";
+      document.getElementById("hunterHistory").innerHTML = "<strong>ハンター:</strong><br>なし";
+    }
+  </script>
+</body>
+</html>
